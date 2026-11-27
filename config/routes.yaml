@@ -1,5 +1,0 @@
-survos_step:
-  type: attribute
-  resource:
-    path: '@SurvosStepBundle/src/Controller/'
-    namespace: Survos\StepBundle\Controller

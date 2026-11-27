@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Survos\StepBundle;
 
 use Survos\Kit\AbstractUxBundle;
+use Survos\Kit\Routing\ConfigurableRoutesInterface;
+use Survos\Kit\Traits\HasConfigurableRoutes;
 use Survos\StepBundle\Controller\CastorController;
 use Survos\StepBundle\Controller\CastorLogController;
 use Survos\StepBundle\Renderer\DebugActionRenderer;
@@ -22,8 +24,10 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Symfony\Component\DependencyInjection\Reference;
 
 // Symfony\Component\HttpKernel\Bundle\Bundle <-- Flex auto-registration marker (see Survos\Kit\AbstractSurvosBundle)
-final class SurvosStepBundle extends AbstractUxBundle
+final class SurvosStepBundle extends AbstractUxBundle implements ConfigurableRoutesInterface
 {
+    use HasConfigurableRoutes;
+
     protected string $extensionAlias = 'survos_step';
 
     /**
@@ -33,6 +37,8 @@ final class SurvosStepBundle extends AbstractUxBundle
      */
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
+        parent::loadExtension($config, $container, $builder);
+
         // Service that finds castor files and exports steps JSON
         array_map(fn ($class) => $builder->autowire($class)
             ->setPublic(true)
@@ -106,6 +112,7 @@ final class SurvosStepBundle extends AbstractUxBundle
 
     public function configure(DefinitionConfigurator $definition): void
     {
+        $this->addRouteOptions($definition->rootNode()->children(), '');
         // Optional: future config here (e.g., search paths or depth)
         $definition->rootNode()
             ->children()
